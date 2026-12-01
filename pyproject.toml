@@ -1,0 +1,19 @@
+[project]
+name = "plot-digitizer-project-yang"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "wygnzy", email = "w267yang@uwaterloo.ca" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "streamlit>=1.67.0",
+]
+
+[project.scripts]
+plot-digitizer-project-yang = "plot_digitizer_project_yang:main"
+
+[build-system]
+requires = ["uv_build>=0.13.11,<0.14.0"]
+build-backend = "uv_build"
