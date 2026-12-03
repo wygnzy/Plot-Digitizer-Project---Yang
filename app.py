@@ -649,6 +649,7 @@ def image_column(img, calibration, calib_message):
         picture,
         key=f"click_{st.session_state.image_id}",
         cursor="crosshair",
+        use_column_width="auto",  # shrink to fit the column so the plot is never cut off
         image_format="JPEG",  # much smaller than PNG, so clicks feel faster online
         jpeg_quality=92,
     )
