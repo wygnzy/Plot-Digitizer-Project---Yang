@@ -1,0 +1,20 @@
+# Look and feel of the Plot Digitizer app (baby blue theme, Nunito font)
+
+[theme]
+base = "light"
+primaryColor = "#5AB4E5"              # baby blue (buttons, sliders, highlights)
+backgroundColor = "#FAFDFF"           # very light blue-white page
+secondaryBackgroundColor = "#E8F4FC"  # pale baby blue (inputs, tables)
+textColor = "#1E3A4F"                 # soft navy text
+linkColor = "#3A9AD9"
+borderColor = "#CFE6F5"
+showWidgetBorder = true
+baseRadius = "large"
+font = "Nunito:https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap"
+
+[theme.sidebar]
+backgroundColor = "#E3F1FB"           # baby blue sidebar
+secondaryBackgroundColor = "#FFFFFF"
+
+[client]
+toolbarMode = "minimal"               # hide developer menu items for a cleaner page

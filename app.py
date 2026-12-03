@@ -551,32 +551,38 @@ def handle_click(px, py, calibration):
 def sidebar():
     """Upload box and axis settings. Returns the uploaded file (or None)."""
     with st.sidebar:
-        st.header("1 · Upload image")
+        st.subheader("1. Upload image")
         uploaded = st.file_uploader(
             "Image of a plot",
             type=IMAGE_TYPES,
             help="PNG, JPG, GIF and TIFF (plus BMP and WEBP). Colour or greyscale.",
         )
 
-        st.header("2 · Axes")
+        st.subheader("2. Axes")
         st.text_input("x-axis label", key="x_label", help="Used in the table and the CSV file.")
         st.text_input("y-axis label", key="y_label", help="Used in the table and the CSV file.")
         st.checkbox("Logarithmic x-axis", key="x_log")
         st.checkbox("Logarithmic y-axis", key="y_log")
         st.caption("Tick one box for a semi-log plot, or both for a log-log plot.")
 
-        st.header("View")
+        st.subheader("View")
         st.slider("Image display width (px)", 400, 1600, step=50, key="display_width")
 
         st.divider()
-        if st.button("Start over (clear all points)", width="stretch"):
+        if st.button("Start over", icon=":material/restart_alt:", width="stretch",
+                     help="Clears all calibration and data points"):
             reset_points_and_calibration()
             st.rerun()
     return uploaded
 
 
 def welcome_screen():
-    st.info("👈 Upload an image of a plot in the sidebar to get started.")
+    with st.container(border=True):
+        welcome_text()
+
+
+def welcome_text():
+    st.info("Upload an image of a plot in the sidebar to get started.", icon=":material/upload:")
     st.markdown(
         """
         **How it works**
@@ -599,7 +605,7 @@ def image_column(img, calibration, calib_message):
     """Zoom controls, instructions and the clickable image."""
     zoom_col, pan_x_col, pan_y_col = st.columns([1, 1, 1])
     with zoom_col:
-        st.select_slider("🔍 Zoom", options=ZOOM_LEVELS, key="zoom",
+        st.select_slider("Zoom", options=ZOOM_LEVELS, key="zoom",
                          format_func=lambda z: f"{z}×")
     zoomed = st.session_state.zoom > 1
     with pan_x_col:
@@ -622,9 +628,9 @@ def image_column(img, calibration, calib_message):
         if next_point is not None:
             st.info(f"**Click {next_point}:** {CALIBRATION_HELP[next_point]}.")
         elif calibration is None:
-            st.info("All four points placed. Now type their values on the right. 👉")
+            st.info("All four points placed. Now type their values on the right.")
         else:
-            st.success("Calibration complete. Switch to **② Digitize points** above.")
+            st.success("Calibration complete. Switch to **Digitize points** above.")
     else:
         if calibration is None:
             st.warning(f"Calibration isn't finished: {calib_message}")
@@ -679,7 +685,7 @@ def calibration_panel(calibration, calib_message):
         placed = st.session_state.calib_points[name] is not None
         status_col, value_col = st.columns([1, 1])
         with status_col:
-            st.markdown(f"**{name}**  \n{'✅ placed' if placed else '⬜ not placed yet'}")
+            st.markdown(f"**{name}**  \n{':blue[placed]' if placed else ':gray[not placed yet]'}")
         with value_col:
             axis = "x" if name.startswith("X") else "y"
             st.text_input(f"{axis}-value at {name}", key=key, placeholder="e.g. 10")
@@ -688,21 +694,21 @@ def calibration_panel(calibration, calib_message):
 
     undo_col, reset_col = st.columns(2)
     with undo_col:
-        if st.button("↩️ Undo last calibration point", width="stretch"):
+        if st.button("Undo last point", icon=":material/undo:", width="stretch"):
             for name in reversed(CALIBRATION_POINTS):
                 if st.session_state.calib_points[name] is not None:
                     st.session_state.calib_points[name] = None
                     break
             st.rerun()
     with reset_col:
-        if st.button("🔄 Reset calibration", width="stretch"):
+        if st.button("Reset calibration", icon=":material/restart_alt:", width="stretch"):
             st.session_state.calib_points = {name: None for name in CALIBRATION_POINTS}
             st.rerun()
 
     if calibration is None:
         st.warning(calib_message)
     else:
-        st.success("✅ Calibration complete. Switch to **② Digitize points** above.")
+        st.success("Calibration complete. Switch to **Digitize points** above.", icon=":material/check_circle:")
 
 
 def datasets_panel(calibration, calib_message):
@@ -711,7 +717,7 @@ def datasets_panel(calibration, calib_message):
     if calibration is None:
         st.warning(f"Calibration isn't finished: {calib_message}")
     else:
-        st.success(f"✅ Calibrated (x: {x_type}, y: {y_type})")
+        st.success(f"Calibrated (x: {x_type}, y: {y_type})", icon=":material/check_circle:")
 
     st.subheader("Datasets")
     datasets = st.session_state.datasets
@@ -735,16 +741,18 @@ def datasets_panel(calibration, calib_message):
 
     new_col, undo_col, delete_col = st.columns(3)
     with new_col:
-        if st.button("➕ New dataset", width="stretch"):
+        if st.button("New", icon=":material/add:", width="stretch", help="Start a new dataset"):
             add_dataset()
             st.rerun()
     with undo_col:
-        if st.button("↩️ Undo point", width="stretch", disabled=len(active["points"]) == 0):
+        if st.button("Undo", icon=":material/undo:", width="stretch",
+                     disabled=len(active["points"]) == 0, help="Remove the last point"):
             active["points"].pop()
             st.session_state.editor_version += 1
             st.rerun()
     with delete_col:
-        if st.button("🗑️ Delete dataset", width="stretch"):
+        if st.button("Delete", icon=":material/delete:", width="stretch",
+                     help="Delete this dataset"):
             st.session_state.datasets = [ds for ds in datasets if ds["id"] != active["id"]]
             if len(st.session_state.datasets) == 0:
                 add_dataset()
@@ -776,7 +784,7 @@ def datasets_panel(calibration, calib_message):
     )
 
     if edited.isna().any().any():
-        st.caption("✏️ Fill in both values of the new row to add it.")
+        st.caption("Fill in both values of the new row to add it.")
     elif not edited.equals(original):
         skipped = apply_table_edits(active, original, edited, calibration)
         if skipped > 0:
@@ -787,7 +795,7 @@ def datasets_panel(calibration, calib_message):
 
 
 def export_section(calibration):
-    st.header("3 · Download data")
+    st.subheader("3. Download data")
     total_points = sum(len(ds["points"]) for ds in st.session_state.datasets)
     if calibration is None or total_points == 0:
         st.caption("Calibrate the axes and click some data points to download a CSV file.")
@@ -810,7 +818,7 @@ def export_section(calibration):
         file_name = file_name.strip() or "digitized_data"
         if not file_name.lower().endswith(".csv"):
             file_name += ".csv"
-        st.download_button("⬇️ Download CSV", csv_text, file_name=file_name,
+        st.download_button("Download CSV", csv_text, icon=":material/download:", file_name=file_name,
                            mime="text/csv", type="primary", width="stretch")
 
     st.caption("Preview of the CSV file (row 1: dataset names, row 2: axis labels, "
@@ -826,8 +834,9 @@ def main():
     init_state()
     sync_text_boxes()
 
-    st.title("📈 Plot Digitizer")
+    st.title("Plot Digitizer")
     st.caption("Extract x-y data from an image of a graph: upload, calibrate, click, download.")
+    st.write("")
 
     uploaded = sidebar()
     if uploaded is None:
@@ -860,20 +869,23 @@ def main():
     st.session_state.was_calibrated = calibration is not None
 
     st.radio("Step", MODES, key="mode", horizontal=True, label_visibility="collapsed",
-             format_func=lambda m: "① Calibrate axes" if m == MODES[0] else "② Digitize points")
+             format_func=lambda m: "Step 1 · Calibrate axes" if m == MODES[0] else "Step 2 · Digitize points")
 
+    # Each part of the page sits in its own bordered "card" for a clean look
     left, right = st.columns([3, 2], gap="large")
     with left:
-        image_column(img, calibration, calib_message)
-        st.caption(f"Image: {img.width} × {img.height} px (original format: {original_mode})")
+        with st.container(border=True):
+            image_column(img, calibration, calib_message)
+            st.caption(f"Image: {img.width} × {img.height} px (original format: {original_mode})")
     with right:
-        if st.session_state.mode == "Calibrate axes":
-            calibration_panel(calibration, calib_message)
-        else:
-            datasets_panel(calibration, calib_message)
+        with st.container(border=True):
+            if st.session_state.mode == "Calibrate axes":
+                calibration_panel(calibration, calib_message)
+            else:
+                datasets_panel(calibration, calib_message)
 
-    st.divider()
-    export_section(calibration)
+    with st.container(border=True):
+        export_section(calibration)
 
 
 main()
