@@ -602,6 +602,28 @@ def welcome_text():
     )
 
 
+def show_instructions(calibration, calib_message):
+    """One short message telling the user what to click next."""
+    if st.session_state.mode == "Calibrate axes":
+        next_point = None
+        for name in CALIBRATION_POINTS:
+            if st.session_state.calib_points[name] is None:
+                next_point = name
+                break
+        if next_point is not None:
+            st.info(f"**Click {next_point}:** {CALIBRATION_HELP[next_point]}.")
+        elif calibration is None:
+            st.info("All four points placed. Now type their values in the Calibrate panel.")
+        else:
+            st.success("Calibration complete. Switch to **Digitize points** above.")
+    else:
+        if calibration is None:
+            st.warning(f"Calibration isn't finished: {calib_message}")
+        else:
+            active = get_active_dataset()
+            st.info(f"Click on the data points for **{dataset_label(active)}**.")
+
+
 def image_column(img, calibration, calib_message):
     """Zoom controls, instructions and the clickable image."""
     zoom_col, pan_x_col, pan_y_col = st.columns([1, 1, 1])
@@ -614,30 +636,16 @@ def image_column(img, calibration, calib_message):
     with pan_y_col:
         st.slider("Pan up ↕ down", 0, 100, key="pan_y", disabled=not zoomed)
 
-    # Warnings saved from the last click
+    # Warnings saved from the last click pop up as a small notice in the corner,
+    # so they never push the image up or down
     for text in st.session_state.messages:
-        st.warning(text)
+        st.toast(text, icon=":material/info:")
     st.session_state.messages = []
 
-    # Tell the user what to click next
-    if st.session_state.mode == "Calibrate axes":
-        next_point = None
-        for name in CALIBRATION_POINTS:
-            if st.session_state.calib_points[name] is None:
-                next_point = name
-                break
-        if next_point is not None:
-            st.info(f"**Click {next_point}:** {CALIBRATION_HELP[next_point]}.")
-        elif calibration is None:
-            st.info("All four points placed. Now type their values on the right.")
-        else:
-            st.success("Calibration complete. Switch to **Digitize points** above.")
-    else:
-        if calibration is None:
-            st.warning(f"Calibration isn't finished: {calib_message}")
-        else:
-            active = get_active_dataset()
-            st.info(f"Click on the data points for **{dataset_label(active)}**.")
+    # Tell the user what to click next. The message sits in a box with a fixed
+    # height, so the image stays in exactly the same place between clicks.
+    with st.container(height=100, border=False):
+        show_instructions(calibration, calib_message)
 
     # Draw the image and wait for clicks
     box = get_view_box(img.width, img.height, st.session_state.zoom,
