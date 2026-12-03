@@ -566,7 +566,8 @@ def sidebar():
         st.caption("Tick one box for a semi-log plot, or both for a log-log plot.")
 
         st.subheader("View")
-        st.slider("Image display width (px)", 400, 1600, step=50, key="display_width")
+        st.slider("Image sharpness (px)", 400, 1600, step=50, key="display_width",
+                  help="The image always fits the page; higher values give a sharper picture.")
 
         st.divider()
         if st.button("Start over", icon=":material/restart_alt:", width="stretch",
@@ -649,7 +650,7 @@ def image_column(img, calibration, calib_message):
         picture,
         key=f"click_{st.session_state.image_id}",
         cursor="crosshair",
-        use_column_width="auto",  # shrink to fit the column so the plot is never cut off
+        use_column_width="always",  # fit the image to the column so the plot is never cut off
         image_format="JPEG",  # much smaller than PNG, so clicks feel faster online
         jpeg_quality=92,
     )
